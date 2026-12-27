@@ -1,0 +1,35 @@
+﻿const {chromium}=require('playwright-core')
+;(async()=>{
+ const browser=await chromium.launch({channel:'chrome',headless:true,args:['--enable-unsafe-swiftshader']})
+ try{
+ const p=await browser.newPage({viewport:{width:1200,height:720}})
+ p.on('pageerror',e=>console.log('ERROR',e.message.slice(0,450)))
+ p.on('console',m=>{if(['error','warning'].includes(m.type()))console.log(m.text().slice(0,400))})
+ p.on('response',r=>{if(r.status()>=400)console.log(r.url(),r.status())})
+ await p.goto('http://127.0.0.1:5174')
+ await p.waitForSelector('.arrival')
+ await p.evaluate(()=>{const Base=window.AudioContext;window.AudioContext=class extends Base{constructor(){super();window.ctx=this}}})
+ await p.waitForSelector('[data-state=idle]',{timeout:45000})
+ const shot=async(name)=>{await p.waitForTimeout(800);console.log(name,await p.locator('.left').boundingBox(),await p.locator('.still').count());await p.screenshot({path:'.vite/check/'+name+'.png',timeout:40000})}
+ await shot('closed')
+ console.log('preaudio',await p.evaluate(()=>!!window.ctx))
+ await p.locator('.sound').click()
+ console.log(await p.locator('.sound').getAttribute('aria-label'))
+ await p.locator('.sound').click()
+ await p.screenshot({path:'.vite/check/detail.png',clip:{x:515,y:383,width:170,height:132}})
+ await p.addStyleTag({content:'.sound,.invitation-hint{display:none}'})
+ await shot('base')
+ await p.setViewportSize({width:390,height:844});await shot('mobile')
+ await p.setViewportSize({width:1200,height:720});await p.waitForTimeout(800)
+ await p.mouse.click(300,380)
+ console.log('outside',await p.locator('section').getAttribute('data-state'))
+ await p.evaluate(async()=>{const src=performance.getEntriesByType('resource').find(r=>r.name.includes('/gsap.js')).name;const {gsap}=await import(src);const orig=gsap.timeline;gsap.timeline=(...args)=>window.tl=orig(...args).pause()})
+ await p.locator('.left').focus();await p.keyboard.press('Enter');await p.keyboard.press('Enter')
+ for(const [t,name] of [[1.65,'half'],[2.81,'open'],[3.78,'crossing'],[5.5,'end']]){
+ await p.evaluate(t=>{window.tl.time(t,false)},t);await shot(name)}
+ console.log('audio',await p.evaluate(()=>window.ctx?.state))
+ await p.waitForSelector('[data-state=inside]',{timeout:45000})
+ await shot('inside')
+ await p.setViewportSize({width:390,height:844});await shot('hall')
+ }finally{await browser.close()}
+})()

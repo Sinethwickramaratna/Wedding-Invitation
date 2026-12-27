@@ -1,0 +1,25 @@
+﻿const {chromium}=require('playwright-core')
+;(async()=>{
+const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
+try{
+const p=await browser.newPage({hasTouch:true,viewport:{width:390,height:844}})
+await p.route('**/src/components/entrance/Venue.tsx*',async route=>{const res=await route.fetch();await route.fulfill({response:res,body:(await res.text()).replace('const room =','window.renderer=gl;const room =')})})
+await p.goto('http://127.0.0.1:5174/')
+await p.locator('.skip-intro').click()
+await p.waitForSelector('[data-state=idle]')
+const report=async()=>{await p.waitForTimeout(1200);console.log(await p.evaluate(()=>{const info=window.renderer.info;return [info.memory,info.render,document.querySelectorAll('canvas').length]}))}
+await report();await p.touchscreen.tap(210,470)
+await p.waitForSelector('[data-state=inside]')
+await report()
+await p.screenshot({path:'.vite/check/actualphone.png'})
+const cdp=await p.context().newCDPSession(p)
+await cdp.send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[{x:195,y:770}]})
+for(let i=1;i<=8;i++)await cdp.send("Input.dispatchTouchEvent",{type:"touchMove",touchPoints:[{x:195,y:770-65*i}]})
+await cdp.send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]})
+await report()
+console.log("swipe",await p.locator('.aisle').evaluate(el=>el.scrollTop))
+await p.evaluate(()=>window.renderer.forceContextLoss())
+await p.waitForSelector('.still')
+await report()
+}finally{await browser.close()}
+})()
