@@ -1,6 +1,6 @@
-﻿# The coastal wedding invitation
+# The coastal wedding invitation
 
-Scene 01 opens with the V4 roadster arriving on the coastal road. As the couple drive away, the illustration fades into a 3D entrance. Tapping either gold handle opens the doors onto an imagined Sri Lankan lakeside garden in daylight, golden hour or luminous dusk. The invitation for Sithumina and Nethmi appears over the lawn. Scroll through the aisle to reach the open lawn.
+Scene 01 opens with the couple in a white 1965 Ford Mustang convertible arriving on the coastal road. As the couple drive away, the illustration fades into a 3D entrance. Tapping either gold handle opens the doors onto an imagined Sri Lankan lakeside garden in daylight, golden hour or luminous dusk. The invitation for Sithumina and Nethmi appears over the lawn. Scroll through the aisle to reach the open lawn.
 
 ## Run locally
 
@@ -28,7 +28,7 @@ src/
   App.tsx                   Scene handoff and entrance preload
   main.tsx                  React entry point
   styles.css                Tailwind entry, viewport and control styles
-  assets/arrival/           Layered SVG template and three optimized WebPs
+  assets/arrival/           Layered SVG template, coastal backdrop and vehicle artwork
   components/arrival/
     ArrivalScene.tsx        Playback, accessibility and cleanup
     artwork.ts              Resolves artwork URLs and decodes the images
@@ -47,7 +47,7 @@ Edit `src/config/arrivalConfig.ts`. The four durations are consecutive, in secon
 
 The same file controls car width as a fraction of viewport width, the tyre contact line on the coastal painting, the petal count and head movement intensity. Short landscape viewports also cap the car height to preserve space above the couple. An intensity of 1 uses the original head angles.
 
-The three WebPs come directly from the V4 loader. The inline stage preserves the original clipped painting, seating, face layers and wheel perspective. Wheel angle follows horizontal displacement using the original 171-unit rolling radius.
+The arrival stage combines the coastal painting with a transparent Mustang illustration. The head, hub and far-side tread clips in stage.svg use the pixel coordinates of mustang.webp. Wheel angle follows horizontal displacement using a 156-unit rolling radius.
 
 ## Entrance and garden
 

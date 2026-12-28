@@ -60,7 +60,7 @@ export function ArrivalScene({ onComplete, onSkip }: ArrivalSceneProps) {
       // Strict Mode disposes its first effect before this microtask runs.
       if (!active) return
       timer = window.setTimeout(() => finish(), config.loadTimeoutMs)
-      await decodeArtwork()
+      await decodeArtwork(art.clientWidth < art.clientHeight)
       if (!active) return
       clearTimeout(timer)
       art.innerHTML = artwork
@@ -96,7 +96,7 @@ export function ArrivalScene({ onComplete, onSkip }: ArrivalSceneProps) {
   if (finished) return null
   return (
     <section className="arrival" aria-label="Wedding invitation">
-      <h1 className="sr-only">You're invited to our wedding</h1>
+      <h1 className="sr-only">You are invited to our glamorous day</h1>
       <div className="arrival-art" ref={artRef} aria-hidden="true" />
       <button ref={buttonRef} className="skip-intro" onClick={() => skipRef.current()}>
         <span>
