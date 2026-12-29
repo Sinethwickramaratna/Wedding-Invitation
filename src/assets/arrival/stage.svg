@@ -51,12 +51,23 @@
     <use href="#mustang" mask="url(#stationary-body)"/>
     <g clip-path="url(#driver-cut)"><use id="driver" href="#mustang"/></g>
     <g clip-path="url(#passenger-cut)"><use id="passenger" href="#mustang"/></g>
-    <!-- Rotate each spoked insert in its own perspective plane. -->
-    <g transform="translate(650 575) rotate(-4) scale(82 92)" clip-path="url(#hub-disc)">
-      <g id="front-wheel"><use href="#mustang" transform="scale(.012195122 .010869565) rotate(4) translate(-650 -575)"/></g>
+    <!-- Match the whitewall ellipses. Cut in the rubber beyond the white stripe.
+         Recenter the raised badges, which project to the right of the axle in the photo. -->
+    <g transform="translate(642.5 574.5) scale(119 128)" clip-path="url(#hub-disc)">
+      <g id="front-wheel">
+        <use href="#mustang" transform="scale(.008403361 .0078125) translate(-642.5 -574.5)"/>
+        <g transform="scale(0.37815126 0.38281250)" clip-path="url(#hub-disc)">
+          <use href="#mustang" transform="scale(0.02702703 .025) translate(-650 -575)"/>
+        </g>
+      </g>
     </g>
-    <g transform="translate(1785 557) rotate(-4) scale(75 91)" clip-path="url(#hub-disc)">
-      <g id="back-wheel"><use href="#mustang" transform="scale(.013333333 .010989011) rotate(4) translate(-1785 -557)"/></g>
+    <g transform="translate(1776 558) scale(109 128)" clip-path="url(#hub-disc)">
+      <g id="back-wheel">
+        <use href="#mustang" transform="scale(.009174312 .0078125) translate(-1776 -558)"/>
+        <g transform="scale(0.41284404 0.38281250)" clip-path="url(#hub-disc)">
+          <use href="#mustang" transform="scale(0.02941176 .025) translate(-1783 -558)"/>
+        </g>
+      </g>
     </g>
     <g clip-path="url(#far-front-exposure)">
       <g transform="translate(279 548) scale(141 149)"><use id="far-front-wheel" href="#tread"/></g>

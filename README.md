@@ -51,7 +51,7 @@ The arrival stage combines the coastal painting with a transparent Mustang illus
 
 ## Entrance and garden
 
-Use `portraitLift` and `landscapeLift` to lift the road and vehicle, and `portraitTitleY` to position the arrival title. All three settings are fractions of viewport height. The gold title is positioned separately in `Invitation.ts`. The name in `entranceConfig.wedding.couple` selects a matching outline from `lettering.json`. When changing names, update the outlines, the HTML page title and the two garden fallback images together.
+Use `portraitLift` and `landscapeLift` to lift the road and vehicle, and `portraitTitleY` to position the arrival title. All three settings are fractions of viewport height. The gold title is positioned separately in `Invitation.ts`. The two lines use outlines from `lettering.json`. After changing the title, refresh the wide and mobile invitation views for all three lighting conditions in `assets/entrance/lanka`.
 
 `architecture.ts` stores the opening, hinges and handle locations in pixels for each villa texture. Update the corresponding measurements whenever changing the image. `sunlight.ts` projects the finish onto the raised panels along the initial camera rays. Both door leaves pivot in 3D. The handle hit targets follow the projected brass pulls. `ambience.ts` adds drifting petal meshes and pollen.
 
@@ -59,7 +59,7 @@ Use `portraitLift` and `landscapeLift` to lift the road and vehicle, and `portra
 
 Creative layout for the garden lives in `Garden.ts` and `GardenAisle.ts`. The lawn meets the lake 32 metres past the hinges. Its dappled lighting comes from the grass portion of `meadow.webp`. The turf, terrace and petal path share `door.floorY` so they advance together. The nearby grass uses `turf.webp` for blade detail and the lake retains a subtle ripple shader.
 
-The aisle uses a seeded trail of instanced petals and a transparent atlas of two rose bushes and two glass candle clusters. The `beds` and `lights` rows store metres from the door, then a lateral distance and width for each of the phone and desktop layouts. To stage a later proposal, leave the lake end of the aisle clear. `onEnterComplete` fires after automatic travel. The title fades by 80% of the garden scroll. The last fifth eases the camera to `terrace.endZ` while the flowers and candles still frame the path. `terrace.scrollScreens` controls the total distance guests can scroll.
+The aisle uses a seeded trail of instanced petals and a transparent atlas of two rose bushes and two glass candle clusters. The `beds` and `lights` rows store metres from the door, then a lateral distance and width for each of the phone and desktop layouts. `onEnterComplete` fires after automatic travel. The title fades by 80% of the garden scroll. The last fifth eases the camera to `terrace.endZ` while the flowers and candles still frame the path. `terrace.scrollScreens` controls the total distance guests can scroll.
 
 The garden uses the guest’s device clock at page load. `gardenTime.ts` selects golden light from 05:30 to 07:00 and from 17:00 to 19:00, daylight from 07:00 to 17:00 and bright pastel dusk overnight. These are fixed local times. The selection stays stable through the opening and scroll. The `lanka` directory contains separate panoramas and phone compositions as well as matching invitation and end frames for fallback mode.
 

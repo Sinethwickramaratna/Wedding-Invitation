@@ -16,6 +16,7 @@ import {
 } from '../../config/entranceConfig'
 import { gardenLight } from './gardenTime'
 import { VenueAudio } from './audio'
+import { Portrait, portraitScreens, type PortraitHandle } from '../portrait/Portrait'
 import './entrance.css'
 
 const load = async () => {
@@ -56,18 +57,25 @@ export function EntranceScene({ onReady, onEnterComplete, active = true }: Entra
     idle: true,
   }).current
   const aisle = useRef<HTMLDivElement>(null)
+  const portrait = useRef<PortraitHandle>(null)
   useEffect(() => {
     const element = aisle.current
     if (!element || state !== 'inside') return
     element.focus({ preventScroll: true })
+    let screens = 0
     function onScroll() {
       if (!element) return
-      const range = element.scrollHeight - element.clientHeight
-      motion.scroll = gsap.utils.clamp(0, 1, element.scrollTop / Math.max(1, range))
+      screens = element.scrollTop / Math.max(1, element.clientHeight)
+      motion.scroll = gsap.utils.clamp(0, 1, screens / c.terrace.scrollScreens)
       element.style.setProperty('--progress', String(motion.scroll))
+      const remaining = element.scrollHeight - element.clientHeight - element.scrollTop
+      element.style.setProperty('--hint-opacity', String(gsap.utils.clamp(0, 1, (remaining - 1) / 64)))
+      portrait.current?.seek(screens - c.terrace.scrollScreens, motion.quiet)
     }
+    onScroll()
     const observer = new ResizeObserver(() => {
-      element.scrollTop = motion.scroll * (element.scrollHeight - element.clientHeight)
+      element.scrollTop = screens * element.clientHeight
+      onScroll()
     })
     observer.observe(element)
     element.addEventListener('scroll', onScroll, { passive: true })
@@ -195,14 +203,17 @@ export function EntranceScene({ onReady, onEnterComplete, active = true }: Entra
           className="aisle"
           ref={aisle}
           role="region"
-          aria-label="Scroll through the lakeside garden"
+          aria-label="Scroll through the lakeside garden and wedding portrait"
           tabIndex={0}
         >
-          <h1 className="sr-only">Wedding Invitation — {c.wedding.couple}</h1>
+          <h1 className="sr-only">Wedding Invitation</h1>
           <div className="aisle-view" aria-hidden="true">
-            <span className="scroll-hint" />
+            <Portrait ref={portrait} />
+            <span className="scroll-hint">
+              <span>Scroll down</span>
+            </span>
           </div>
-          <div style={{ height: c.terrace.scrollScreens * 100 + '%' }} />
+          <div style={{ height: (c.terrace.scrollScreens + portraitScreens) * 100 + '%' }} />
         </div>
       )}
       <p className="invitation-hint">Tap the golden handle to enter</p>

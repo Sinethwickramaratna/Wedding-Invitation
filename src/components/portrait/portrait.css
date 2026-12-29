@@ -1,0 +1,115 @@
+﻿.portrait {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  visibility: hidden;
+  container-type: size;
+  background: radial-gradient(ellipse at 50% 40%, #fffdf4 15%, #fff3df 58%, #ecc6a5);
+}
+.portrait::before {
+  content: "";
+  position: absolute;
+  inset: 3cqmin;
+  border: 1px solid #b5874355;
+  outline: 1px solid #b5874333;
+  outline-offset: 4px;
+  border-radius: 14cqmin 14cqmin 0 0;
+  mask-image: linear-gradient(black, transparent 94%);
+}
+.portrait-floral {
+  position: absolute;
+  width: min(34cqw, 55cqh);
+  opacity: .82;
+}
+.portrait-floral.nw { top: -2%; left: -2%; }
+.portrait-floral.ne { top: -2%; right: -2%; transform: scaleX(-1); }
+.portrait-floral.sw { bottom: -3%; left: -2%; transform: scaleY(-1); }
+.portrait-floral.se { bottom: -3%; right: -2%; transform: rotate(180deg); }
+.portrait canvas {
+  --height: min(142cqh, 86cqw);
+  --spread: calc(32cqw - var(--close) * (32cqw - var(--height) * .145));
+  position: absolute;
+  top: 12%;
+  left: 50%;
+  height: var(--height);
+  max-width: none;
+  transform: translateX(calc(-50% - var(--spread)));
+}
+.portrait canvas + canvas {
+  transform: translateX(calc(-50% + var(--spread)));
+}
+.portrait-names {
+  position: absolute;
+  left: 50%;
+  top: 42%;
+  font: 400 min(7.4cqw, 13.2cqh)/1.07 'Great Vibes', cursive;
+  text-align: center;
+  white-space: nowrap;
+  transform: translate(-50%, -50%);
+  color: #794021;
+  opacity: var(--title);
+}
+.portrait-names span {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: .5em;
+  font-size: .54em;
+  line-height: 1.4;
+  color: #aa742c;
+}
+.portrait-names span::before, .portrait-names span::after {
+  content: "";
+  width: 2.3em;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, currentColor);
+}
+.portrait-names span::after { transform: scaleX(-1); }
+.portrait-heart {
+  position: absolute;
+  left: 50%;
+  top: 1%;
+  width: min(90%, 125cqh);
+  color: #c28b40;
+  opacity: var(--heart);
+  transform: translateX(-50%) scale(calc(.91 + .09 * var(--heart)));
+}
+.portrait-dust {
+  position: absolute;
+  inset: 0;
+  transform: translateY(var(--drift));
+  opacity: calc(.52 + .48 * var(--heart));
+  mask-image: linear-gradient(90deg, black, transparent 38% 62%, black);
+}
+.portrait-dust i {
+  position: absolute;
+  aspect-ratio: 1;
+  background: #d99a41;
+  clip-path: polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%);
+}
+.portrait-dust i:nth-child(3n) {
+  background: white;
+  box-shadow: 0 0 8px 3px #ffd188;
+  border-radius: 50%;
+  clip-path: none;
+}
+@container (aspect-ratio < 1.18) {
+  .portrait canvas {
+    --height: min(92cqh, 148cqw);
+    --spread: calc(25cqw - var(--close) * (25cqw - var(--height) * .14));
+    top: max(26%, 100% - var(--height));
+  }
+  .portrait-names {
+    top: 20%;
+    font-size: min(16cqw, 7.5cqh);
+  }
+  .portrait-heart { top: 7%; width: min(101%, 94cqh); }
+}
+@container (aspect-ratio < .62) {
+  .portrait-floral { width: 42cqw; }
+  .portrait-floral.nw, .portrait-floral.ne { top: -1cqw; }
+  .portrait canvas { --height: min(75cqh, 152cqw); }
+  .portrait-names { top: max(20%, (100cqh - 152cqw) / 2 + 3cqh); }
+  .portrait-heart { top: max(14%, 100cqh - 185cqw); }
+}
+

@@ -83,6 +83,7 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .entrance {
+    height: 100%;
     transition: opacity 0.16s;
   }
 }
@@ -136,9 +137,6 @@
   .invitation-hint {
     padding-bottom: calc(8dvh + env(safe-area-inset-bottom));
   }
-  .aisle-view .scroll-hint {
-    bottom: calc(9% + env(safe-area-inset-bottom));
-  }
   .still {
     background-image: url('../../assets/entrance/mobile.webp');
   }
@@ -160,6 +158,7 @@
   position: absolute;
   inset: 0;
   overflow-y: auto;
+  overflow-anchor: none;
   overscroll-behavior-y: none;
   touch-action: pan-y pinch-zoom;
   scrollbar-width: none;
@@ -175,14 +174,48 @@
 .scroll-hint {
   position: absolute;
   left: 50%;
-  bottom: calc(6% + env(safe-area-inset-bottom));
-  width: 19px;
-  height: 19px;
-  transform: translateX(-50%) rotate(45deg);
-  border: solid #fff1cd;
-  border-width: 0 2px 2px 0;
-  filter: drop-shadow(0 1px 2px #382114);
-  opacity: clamp(0, 1 - var(--progress) * 10, 1);
+  bottom: calc(4% + env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  display: grid;
+  justify-items: center;
+  color: #ffe2a1;
+  font: 400 clamp(23px, 3dvh, 28px)/1.2 'Great Vibes', Georgia, serif;
+  white-space: nowrap;
+  opacity: var(--hint-opacity, 1);
+  filter: drop-shadow(0 1px 1px #371c0b) drop-shadow(0 0 3px #381d0c99);
+}
+.scroll-hint span {
+  display: flex;
+  align-items: center;
+  gap: 0.42em;
+  color: #fff1c9;
+  text-shadow: 0 0 2px #361907;
+}
+.scroll-hint span::before,
+.scroll-hint span::after {
+  content: '';
+  width: 1.6em;
+  height: 0.32em;
+  background: linear-gradient(90deg, #d29241, #fff2bb);
+  clip-path: polygon(0 50%, 79% 40%, 89% 0, 100% 50%, 89% 100%, 79% 60%);
+}
+.scroll-hint span::after {
+  transform: scaleX(-1);
+}
+.scroll-hint::after {
+  content: '';
+  width: 0.8em;
+  height: 0.34em;
+  background: currentColor;
+  clip-path: polygon(0 0, 50% 65%, 100% 0, 50% 100%);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .scroll-hint::after {
+    animation: scroll-nudge 2.4s ease-in-out infinite;
+  }
+}
+@keyframes scroll-nudge {
+  50% { transform: translateY(4px); }
 }
 .aisle-view:before {
   content: '';

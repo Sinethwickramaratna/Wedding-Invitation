@@ -122,7 +122,7 @@ function createWorld(scene: T.Scene) {
     lake.update(camera, active === 1, t, m.light, m.travel, advance)
     // Warm the aisle shaders behind the intro, before the first door movement.
     aisle.update(aspect, door.floorY, !playing || !m.idle || m.open > 0)
-    title.update(camera, m.travel, scroll, t)
+    title.update(camera, m.travel, scroll, t, m.quiet)
     air.visible = m.open < 1
     if (air.visible) animate(t, m.open, m.quiet)
   }
