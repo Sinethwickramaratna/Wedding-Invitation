@@ -42,7 +42,7 @@
   position: absolute;
   left: 50%;
   top: 42%;
-  font: 400 min(7.4cqw, 13.2cqh)/1.07 'Great Vibes', cursive;
+  font: 400 min(10cqw, 16cqh)/1.07 'Great Vibes', cursive;
   text-align: center;
   white-space: nowrap;
   transform: translate(-50%, -50%);
@@ -101,7 +101,7 @@
   }
   .portrait-names {
     top: 20%;
-    font-size: min(16cqw, 7.5cqh);
+    font-size: min(17cqw, 8cqh);
   }
   .portrait-heart { top: 7%; width: min(101%, 94cqh); }
 }
