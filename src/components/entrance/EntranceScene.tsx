@@ -48,6 +48,12 @@ class Boundary extends Component<{ children: ReactNode; fail: () => void }> {
 }
 export function EntranceScene({ onReady, onEnterComplete, active = true }: EntranceSceneProps) {
   const [state, setState] = useState<EntranceState>('loading')
+  const [hintReady, setHintReady] = useState(false)
+  useEffect(() => {
+    // Load during the entrance so the hint never switches fonts while visible.
+    const showHint = () => setHintReady(true)
+    document.fonts.load('400 24px "Great Vibes"', 'Scroll down').then(showHint, showHint)
+  }, [])
   const [fallback, setFallback] = useState(false),
     [muted, setMuted] = useState(false)
   const audio = useRef(new VenueAudio()).current
@@ -264,9 +270,11 @@ export function EntranceScene({ onReady, onEnterComplete, active = true }: Entra
           <div ref={storyTrack}>
             <div className="aisle-view">
               <Portrait ref={portrait} />
-              <span className="scroll-hint" aria-hidden="true">
-                <span>Scroll down</span>
-              </span>
+              {hintReady && (
+                <span className="scroll-hint" aria-hidden="true">
+                  <span>Scroll down</span>
+                </span>
+              )}
             </div>
           </div>
           <WeddingInvitation />

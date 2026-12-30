@@ -76,34 +76,127 @@
   height: 100dvh;
   max-width: none;
   max-height: none;
+  border: 0;
   background: transparent;
-  color: #fff8ea;
-  padding: max(52px, env(safe-area-inset-top)) 2vw max(64px, env(safe-area-inset-bottom));
+  color: #ffe7b7;
+  padding: calc(12px + env(safe-area-inset-top)) max(21px, 4vw) calc(16px + env(safe-area-inset-bottom));
   overscroll-behavior: contain;
+  overflow: hidden;
 }
-.photo-viewer[open] { display: grid; place-items: center; grid-template-rows: minmax(0,1fr); }
-.photo-viewer::backdrop { background: #1d120ef2; }
-.photo-viewer img {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  touch-action: pinch-zoom;
+.photo-viewer[open] {
+  display: grid;
+  place-items: center;
+  grid-template: clamp(76px, 13dvh, 120px) minmax(0, 1fr) clamp(80px, 14dvh, 126px) / minmax(0, 1fr);
 }
-.photo-viewer button {
-  width: 44px;
-  height: 44px;
-  cursor: pointer;
-  font: 32px/1 Georgia, serif;
-  border-radius: 50%;
-  border: 1px solid #ffde9e80;
+.photo-viewer::backdrop {
+  background: radial-gradient(ellipse at 50% 46%, #5a3c2bba, #281910ee 72%, #190e09fa);
+  backdrop-filter: blur(20px);
 }
-.photo-viewer button:hover { background: #ffffff20; }
-.photo-close { position: absolute; right: 3vw; top: 4px; }
-.photo-nav {
+.photo-viewer::before {
+  content: '';
   position: absolute;
-  bottom: max(10px, env(safe-area-inset-bottom));
+  inset: 10px;
+  border: 1px solid #e2b46b55;
+  outline: 1px solid #e2b46b29;
+  outline-offset: 3px;
+  pointer-events: none;
+}
+.viewer-flower {
+  position: absolute;
+  bottom: -2%;
+  width: min(31vw, 30dvh);
+  opacity: .65;
+  pointer-events: none;
+}
+.viewer-flower.left { left: -2%; transform: scaleY(-1); }
+.viewer-flower.right { right: -2%; transform: rotate(180deg); }
+.viewer-title {
   display: flex;
   align-items: center;
-  gap: 20px;
+  gap: .35em;
+  font: 400 clamp(28px, 8vw, 52px)/1.1 'Great Vibes', cursive;
+  pointer-events: none;
 }
-.photo-nav span { width: 70px; letter-spacing: .1em; }
+.viewer-title::before, .viewer-title::after {
+  content: '';
+  width: min(6vw, 74px);
+  height: 7px;
+  background: linear-gradient(90deg, transparent, #f4cc85);
+  clip-path: polygon(0 50%, 80% 40%, 90% 0, 100% 50%, 90% 100%, 80% 60%);
+}
+.viewer-title::after { transform: rotate(180deg); }
+.photo-viewer img {
+  position: relative;
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  border: clamp(4px, .8vmin, 9px) solid #fff9ed;
+  outline: 1px solid #e6bb75aa;
+  outline-offset: 4px;
+  box-shadow: 0 14px 42px #13090199;
+  touch-action: pinch-zoom;
+  opacity: 0;
+}
+.photo-viewer img.ready { opacity: 1; }
+.photo-viewer button {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  cursor: pointer;
+  border-radius: 50%;
+  border: 1px solid #f2c98591;
+  background: #ffedc609;
+}
+.photo-viewer button svg {
+  width: 22px;
+  stroke: currentColor;
+  stroke-width: 1.45;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  fill: none;
+}
+.photo-viewer button:is(:hover, :focus-visible) { background: #ffe7b7; color: #482918; }
+.photo-viewer .photo-close {
+  position: absolute;
+  z-index: 1;
+  top: calc(20px + env(safe-area-inset-top));
+  right: max(16px, 3vw);
+  background: #2a1a13b3;
+  border-color: transparent;
+}
+.photo-viewer .photo-close svg { width: 18px; }
+.photo-nav {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: clamp(14px, 4vw, 32px);
+}
+.photo-nav span {
+  width: 78px;
+  font: 18px Georgia, serif;
+  font-variant-numeric: lining-nums tabular-nums;
+  letter-spacing: .1em;
+}
+@media (max-width: 350px) {
+  .viewer-title::before, .viewer-title::after { display: none; }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  .photo-viewer[open] {
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+    padding: 20px 80px;
+  }
+  .viewer-title, .viewer-flower.right { display: none; }
+  .photo-nav { position: absolute; inset: 0 16px; justify-content: space-between; pointer-events: none; }
+  .photo-nav button { pointer-events: auto; }
+  .photo-nav span { position: absolute; right: 0; bottom: 12px; font-size: 14px; width: 58px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .photo-viewer img.ready { animation: reveal-print .32s ease-out; }
+  .photo-viewer button { transition: background .2s, color .2s; }
+  @keyframes reveal-print {
+    from { opacity: 0; transform: translateY(6px) scale(.975); }
+  }
+}

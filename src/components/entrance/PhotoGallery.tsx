@@ -93,9 +93,19 @@ export function PhotoGallery() {
             step(e.key === 'ArrowLeft' ? -1 : 1)
           }
         }}>
-        <button className="photo-close" aria-label="Close photo" onClick={() => viewer.current?.close()}>×</button>
+        <button className="photo-close" aria-label="Close photo" onClick={() => viewer.current?.close()}>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19" /></svg>
+        </button>
         {index !== null && <>
+          <svg className="viewer-flower left" viewBox="0 0 320 300" aria-hidden="true"><use href="#portrait-corner" /></svg>
+          <svg className="viewer-flower right" viewBox="0 0 320 300" aria-hidden="true"><use href="#portrait-corner" /></svg>
+          <div className="viewer-title" aria-hidden="true">Our Memories</div>
           <img key={index} src={base + photos[index][0] + '.jpg'} alt={photos[index][1]}
+            onLoad={e => e.currentTarget.classList.add('ready')}
+            onError={e => {
+              const image = e.currentTarget
+              if (!image.src.includes('/thumbs/')) image.src = base + 'thumbs/' + photos[index][0] + '.jpg'
+            }}
             onTouchStart={e => { swipe.current = e.touches.length === 1 ? e.touches[0].clientX : null }}
             onTouchEnd={e => {
               if (swipe.current === null) return
@@ -104,9 +114,13 @@ export function PhotoGallery() {
               swipe.current = null
             }} />
           <div className="photo-nav">
-            <button aria-label="Previous photo" onClick={() => step(-1)}>‹</button>
+            <button aria-label="Previous photo" onClick={() => step(-1)}>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12H3m7-7-7 7 7 7" /></svg>
+            </button>
             <span aria-live="polite">{index + 1} / {photos.length}</span>
-            <button aria-label="Next photo" onClick={() => step(1)}>›</button>
+            <button aria-label="Next photo" onClick={() => step(1)}>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h18m-7-7 7 7-7 7" /></svg>
+            </button>
           </div>
         </>}
       </dialog>
