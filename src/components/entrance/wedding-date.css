@@ -1,0 +1,57 @@
+.wedding-date {
+  position: relative;
+  padding: 0 6vw clamp(68px, 10svh, 112px);
+  color: #794021;
+  text-align: center;
+  font-family: Georgia, 'Times New Roman', serif;
+}
+.wedding-date h2 {
+  margin: .22em 0 .14em;
+  font: 400 min(15vw, 11svh, 104px)/1.25 'Great Vibes', cursive;
+}
+.wedding-hours {
+  font-size: clamp(19px, 3.4vmin, 32px);
+  letter-spacing: .08em;
+}
+.wedding-zone {
+  margin-top: .25em;
+  font-size: clamp(14px, 2vmin, 18px);
+  font-style: italic;
+}
+.countdown-heading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .8em;
+  margin: clamp(28px, 5svh, 52px) auto 1em;
+  font: italic clamp(17px, 2.8vmin, 24px) Georgia, serif;
+}
+.countdown-heading::before, .countdown-heading::after {
+  content: '';
+  width: min(14vw, 96px);
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #aa742c);
+}
+.countdown-heading::after { transform: scaleX(-1); }
+.wedding-countdown {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  max-width: 510px;
+  margin: auto;
+  font-size: clamp(11px, 2.6vw, 15px);
+  text-transform: uppercase;
+  letter-spacing: .14em;
+}
+.wedding-countdown:has(> :nth-child(2):last-child) {
+  max-width: 340px;
+}
+.wedding-countdown div + div { border-left: 1px solid #aa742c77; }
+.wedding-countdown span {
+  display: block;
+  margin-bottom: .16em;
+  font-size: clamp(36px, 10vw, 60px);
+  line-height: 1.1;
+  letter-spacing: normal;
+  font-variant-numeric: tabular-nums;
+}

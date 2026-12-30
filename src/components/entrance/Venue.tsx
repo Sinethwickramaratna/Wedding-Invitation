@@ -50,7 +50,9 @@ const images = {
 export const decoded = Promise.all(Object.values(images).map((image) => image.decode()))
 interface Props {
   active: boolean
+  wake: { current: () => void }
   motion: {
+    covered: boolean
     scroll: number
     open: number
     travel: number
@@ -103,7 +105,7 @@ function createWorld(scene: T.Scene) {
     camera.fov = c.camera.fov
     camera.updateProjectionMatrix()
     const start = door.distance(aspect, camera.fov)
-    scroll = m.quiet ? m.scroll : T.MathUtils.damp(scroll, m.scroll, c.terrace.damping, delta)
+    scroll = m.quiet || mobile ? m.scroll : T.MathUtils.damp(scroll, m.scroll, c.terrace.damping, delta)
     const advance = m.quiet ? 0 : T.MathUtils.smoothstep(scroll, 0, 1)
     // The taller portrait framing starts higher. Follow the same eased path
     // on both axes so the shoreline never reverses direction mid-step.
@@ -158,8 +160,9 @@ function World(props: Props) {
     }
   }, [gl, scene, props.fail, invalidate])
   useLayoutEffect(() => {
+    props.wake.current = invalidate
     if (props.active) invalidate()
-  }, [props.active, invalidate])
+  }, [props.active, props.wake, invalidate])
   useFrame(({ camera, size, clock }, delta) => {
     world.current?.update(
       camera as T.PerspectiveCamera,
@@ -171,7 +174,7 @@ function World(props: Props) {
     )
     if (++frames.current === 2) props.ready()
     // Only render two warmup frames behind the intro. Resume the same canvas at handoff.
-    if (props.active || frames.current < 2) invalidate()
+    if ((props.active && !props.motion.covered) || frames.current < 2) invalidate()
   })
   return null
 }

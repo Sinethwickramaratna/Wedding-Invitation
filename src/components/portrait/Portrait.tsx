@@ -1,12 +1,12 @@
-﻿import { useEffect, useImperativeHandle, useRef, type Ref } from 'react'
+import { useEffect, useImperativeHandle, useRef, type Ref } from 'react'
 import '@fontsource/great-vibes/latin-400.css'
 import { entranceConfig } from '../../config/entranceConfig'
-import { preloadFrames } from './frames'
+import { preloadFrames, portraitWidth, portraitHeight } from './frames'
 import './portrait.css'
 
-const entrance = 0.65
+export const portraitEntrance = 0.65
 const duration = 3.5
-export const portraitScreens = entrance + duration
+export const portraitScreens = portraitEntrance + duration
 export type PortraitHandle = { seek: (screens: number, quiet: boolean) => void }
 const [groom, bride] = entranceConfig.wedding.couple.split(' & ')
 
@@ -65,33 +65,35 @@ function Florals() {
   )
 }
 
-function Ornament() {
+function GoldHeart() {
   return (
-    <svg className="portrait-heart" viewBox="0 0 600 520" fill="none" stroke="currentColor">
+    <svg className="portrait-heart" viewBox="0 0 600 520" fill="none" aria-hidden="true">
       <defs>
-        <g id="portrait-vine">
-          <path d="M27 267Q11 158 36 80"/>
-          {/* Place each leaf pair on the stem and rotate it along the tangent. */}
-          {[.1, .26, .42, .58, .74].map(t => {
-            const x = 27 - 32*t + 41*t*t
-            const y = 267 - 218*t + 31*t*t
-            const angle = Math.atan2(82*t - 32, 218 - 62*t) * 180 / Math.PI
-            return (
-              <g key={t} transform={`translate(${x} ${y}) rotate(${angle})`}>
-                <path d="M0 0Q-16-7-14-26Q0-17 0 0ZM0 0Q1-16 15-23Q16-8 0 0Z" fill="currentColor" fillOpacity=".18"/>
-                <path d="M-10-18L0 0L11-16" strokeWidth=".65"/>
-              </g>
-            )
-          })}
-          <use href="#portrait-bloom" transform="translate(36 80) rotate(15) scale(.72)"/>
+        <linearGradient id="heart-gold" x2="0" y2="1">
+          <stop stopColor="#ae6c25"/>
+          <stop offset=".17" stopColor="#ebbe65"/>
+          <stop offset=".33" stopColor="#ad681e"/>
+          <stop offset=".58" stopColor="#e5b359"/>
+          <stop offset="1" stopColor="#985121"/>
+        </linearGradient>
+        <path id="heart-arc" pathLength="1"
+          d="M300 105C223-26 46 21 46 166C46 307 208 414 300 490"/>
+        <g id="heart-half" stroke="url(#heart-gold)" strokeLinecap="round">
+          <use href="#heart-arc" strokeWidth="3" className="heart-stroke"/>
+          <use href="#heart-arc" transform="translate(9 10) scale(.97)" className="heart-stroke"/>
+          <use href="#heart-arc" transform="translate(-12 -12) scale(1.04)"
+            strokeWidth="2.2" strokeDasharray=".0001 .015" opacity=".72"/>
         </g>
-        <path id="portrait-curve" d="M300 490C208 414 46 307 46 166C46 21 223-26 300 105C377-26 554 21 554 166C554 307 392 414 300 490Z"/>
+        <path id="heart-glint" d="M0-22Q2-2 13 0Q2 2 0 22Q-2 2-13 0Q-2-2 0-22Z"/>
       </defs>
-      <use href="#portrait-curve" strokeWidth="2.4" />
-      <use href="#portrait-curve" transform="translate(9 8) scale(.97)" />
-      <use href="#portrait-vine"/>
-      <use href="#portrait-vine" transform="translate(600 0) scale(-1 1)"/>
-      <path fill="currentColor" d="M300 21q1 25 16 27q-15 2-16 27q-1-25-16-27q15-2 16-27"/>
+      <use href="#heart-half"/>
+      <use href="#heart-half" transform="translate(600 0) scale(-1 1)"/>
+      <g fill="url(#heart-gold)" className="heart-crown">
+        <use href="#heart-glint" transform="translate(300 47)"/>
+        <use href="#heart-glint" transform="translate(279 34) scale(.4)"/>
+        <use href="#heart-glint" transform="translate(321 34) scale(.4)"/>
+        <circle cx="300" cy="77" r="2.5"/>
+      </g>
     </svg>
   )
 }
@@ -122,14 +124,15 @@ export function Portrait({ref}: {ref: Ref<PortraitHandle>}) {
     seek(screens, quiet) {
       const el = stage.current
       if (!el) return
-      const p = Math.max(0, (screens - entrance) / duration)
-      const reveal = ease(screens, 0, entrance)
+      const p = Math.max(0, (screens - portraitEntrance) / duration)
+      const reveal = ease(screens, 0, portraitEntrance)
       el.style.visibility = reveal ? 'visible' : 'hidden'
       if (!reveal) return
       el.style.opacity = String(reveal)
       el.style.setProperty('--close', String(quiet ? Number(p >= .6) : ease(p,.15,.85) ** 2))
       el.style.setProperty('--title', String(1 - ease(p,.5,.65)))
-      el.style.setProperty('--heart', String(ease(p,.85,.95)))
+      const heart = quiet ? Number(p >= .85) : ease(p, .76, .95)
+      el.style.setProperty('--heart', String(heart))
       el.style.setProperty('--drift', quiet ? '0px' : -p * 96 + 'px')
       position.current = quiet ? (p >= .6 ? 1 : 0) : ease(p,.15,.5) * .5 + ease(p,.5,.85) * .5
       draw()
@@ -137,20 +140,35 @@ export function Portrait({ref}: {ref: Ref<PortraitHandle>}) {
   }), [])
 
   return (
-    <div className="portrait" ref={stage}>
-      <Florals />
-      <Ornament />
-      <div className="portrait-names">
-        {groom}
-        <span>&amp;</span>
-        {bride}
-      </div>
-      <canvas ref={man} width="720" height="1254"/>
-      <canvas ref={woman} width="720" height="1254"/>
-      <div className="portrait-dust">
-        {Array.from({length:34},(_,i)=><i key={i} style={{left:(i*37%101)+'%',top:(i*71%109)+'%',width:3+i%5*2}}/>)}
+    <div className="portrait-stage" ref={stage}>
+      <div className="portrait-paper" aria-hidden="true"><Florals /></div>
+      <div className="portrait">
+        <GoldHeart />
+        <div className="portrait-names">
+          {groom}
+          <span>&amp;</span>
+          {bride}
+        </div>
+        <canvas ref={man} width={portraitWidth} height={portraitHeight}/>
+        <canvas ref={woman} width={portraitWidth} height={portraitHeight}/>
+        <div className="portrait-dust">
+          {Array.from({length:34},(_,i)=><i key={i} style={{left:(i*37%101)+'%',top:(i*71%109)+'%',width:3+i%5*2}}/>)}
+        </div>
       </div>
     </div>
   )
 }
 
+export function WeddingInvitation() {
+  return (
+    <section className="wedding-invitation" aria-labelledby="invitation-names">
+      <p className="invitation-family">Together with their families</p>
+      <h2 id="invitation-names" className="invitation-names">
+        {groom} <span>&amp;</span> {bride}
+      </h2>
+      <p className="invitation-request">
+        Request the pleasure of your company at the celebration of their wedding.
+      </p>
+    </section>
+  )
+}

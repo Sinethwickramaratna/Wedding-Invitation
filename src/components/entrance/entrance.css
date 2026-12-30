@@ -168,11 +168,82 @@
 .aisle-view {
   position: sticky;
   top: 0;
-  height: 100%;
+  height: 100dvh;
+  isolation: isolate;
   pointer-events: none;
+}
+.invitation-closing {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: clamp(68px, 12svh, 130px);
+  padding: clamp(48px, 9svh, 100px) 4vw 0;
+  text-align: center;
+  color: #663d1e;
+}
+.invitation-closing .invitation-request {
+  width: min(82vw, 23em);
+  margin-inline: auto;
+}
+.rsvp h2 {
+  font: 400 min(14vw, 84px)/1.25 'Great Vibes', cursive;
+  color: #794021;
+  margin-bottom: .24em;
+}
+.rsvp-contacts {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  width: min(92vw, 620px);
+  margin: clamp(28px, 5svh, 54px) auto 0;
+}
+.rsvp-contacts div + div { border-left: 1px solid #aa742c77; }
+.rsvp-contacts h3 {
+  margin-bottom: .35em;
+  font: italic clamp(18px, 4.8vw, 28px)/1.4 Georgia, serif;
+}
+.rsvp-contacts a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .4em;
+  min-height: 44px;
+  font: clamp(13px, 3.85vw, 20px) Georgia, serif;
+  font-variant-numeric: lining-nums tabular-nums;
+  text-decoration: underline #b47d4180;
+  text-underline-offset: .25em;
+}
+.rsvp-contacts a:hover { color: #965321; }
+.rsvp-contacts svg {
+  width: 1em;
+  stroke: #995f22;
+  stroke-width: 1.7;
+  fill: none;
+  stroke-linejoin: round;
+}
+.invitation-signature {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 16px;
+  padding: clamp(52px, 9svh, 98px) 0 max(14svh, 80px);
+  color: #794021;
+  font: italic clamp(20px, 4vmin, 30px) Georgia, serif;
+}
+.closing-initials {
+  display: flex;
+  align-items: center;
+  gap: .25em;
+  font: 400 clamp(58px, 14vmin, 110px)/1 'Great Vibes', cursive;
+  color: #794021;
+}
+.closing-initials svg {
+  width: .38em;
+  color: #b57d31;
 }
 .scroll-hint {
   position: absolute;
+  z-index: 6;
   left: 50%;
   bottom: calc(4% + env(safe-area-inset-bottom));
   transform: translateX(-50%);
@@ -181,7 +252,6 @@
   color: #ffe2a1;
   font: 400 clamp(23px, 3dvh, 28px)/1.2 'Great Vibes', Georgia, serif;
   white-space: nowrap;
-  opacity: var(--hint-opacity, 1);
   filter: drop-shadow(0 1px 1px #371c0b) drop-shadow(0 0 3px #381d0c99);
 }
 .scroll-hint span {

@@ -1,0 +1,134 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Grand Palace · Hikkaduwa</title>
+<style>
+body{margin:0;background:#edeae4;color:#423626;font:14px Georgia}
+canvas{display:block}nav{position:absolute;bottom:3%;width:100%;text-align:center}
+button{border:1px solid #aa9268;padding:.7em 1em;background:#fffaf2;color:inherit;font:inherit;cursor:pointer}
+button:hover{background:#eee3d0}
+</style>
+<script type="importmap">{"imports":{"three":"../../node_modules/three/build/three.module.js","three/addons/":"../../node_modules/three/examples/jsm/"}}</script>
+<nav><button id="view">Front</button> <button id="angle">Perspective</button> <button id="top">Roof</button> <button id="doors">Open doors</button></nav>
+<script type="module">
+import * as T from 'three'
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js'
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
+const renderer=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true})
+renderer.setPixelRatio(Math.min(devicePixelRatio,2))
+renderer.shadowMap.enabled=true
+renderer.shadowMap.type=T.PCFShadowMap
+renderer.toneMapping=T.ACESFilmicToneMapping
+renderer.toneMappingExposure=1.07
+document.body.prepend(renderer.domElement)
+const scene=new T.Scene(), camera=new T.PerspectiveCamera(31,1,.15,220)
+const controls=new OrbitControls(camera,renderer.domElement)
+controls.target.set(0,6.8,0)
+controls.maxPolarAngle=Math.PI*.5
+scene.background=new T.Color(0xeeeae4)
+const [hotel,env]=await Promise.all([
+  new GLTFLoader().loadAsync('../../public/models/grand-palace.glb'),
+  new T.TextureLoader().loadAsync('../../src/assets/entrance/lanka/day-panorama.webp')
+])
+env.mapping=T.EquirectangularReflectionMapping
+env.colorSpace=T.SRGBColorSpace
+scene.environment=env
+scene.environmentIntensity=.69
+scene.add(new T.HemisphereLight(0xffebcc,0xffd5ac,1.04))
+scene.add(hotel.scene)
+hotel.scene.traverse(o=>{
+  if(o.isMesh)o.castShadow=o.receiveShadow=true
+  if(o.isDirectionalLight){
+    o.castShadow=true
+    o.position.multiplyScalar(2)
+    Object.assign(o.shadow.camera,{left:-18,right:18,top:18,bottom:-18,near:.5,far:90})
+    o.shadow.camera.updateProjectionMatrix()
+    o.shadow.mapSize.set(2048,2048)
+    o.shadow.normalBias=.022
+    o.shadow.bias=-.00013
+    o.shadow.radius=3
+  }
+})
+const ground=new T.Mesh(new T.PlaneGeometry(200,200),new T.ShadowMaterial({opacity:.22}))
+ground.rotation.x=-Math.PI/2
+ground.position.y=-.005
+ground.receiveShadow=true
+scene.add(ground)
+const mixer=new T.AnimationMixer(hotel.scene)
+const action=mixer.clipAction(hotel.animations[0])
+action.setLoop(T.LoopOnce,1)
+action.clampWhenFinished=true
+action.play()
+let time=0,open=false
+const draw=()=>renderer.render(scene,camera)
+controls.addEventListener('change',draw)
+function pose(x,y,z){
+  camera.position.set(x,y,z)
+  camera.position.sub(controls.target).multiplyScalar(Math.max(1,.99/camera.aspect)).add(controls.target)
+  controls.update()
+  draw()
+}
+const views={view:[0,7,41],angle:[24,11,42],top:[0,60,.1],rear:[-23,16,-48],detail:[0,6.7,13]}
+for(const key in views)document.getElementById(key)?.addEventListener('click',()=>pose(...views[key]))
+function resize(){
+  camera.aspect=innerWidth/innerHeight
+  camera.updateProjectionMatrix()
+  renderer.setSize(innerWidth,innerHeight)
+  pose(...(views[location.search.slice(1)]||views.angle))
+}
+window.onresize=resize
+resize()
+const button=document.getElementById('doors')
+let last,raf
+function tick(now){
+  time=T.MathUtils.clamp(time+(open?1:-1)*(now-last)/1000,0,2)
+  last=now
+  action.paused=false
+  mixer.setTime(time)
+  draw()
+  if(time!==(open?2:0))raf=requestAnimationFrame(tick)
+}
+button.onclick=()=>{
+  open=!open
+  button.textContent=open?'Close doors':'Open doors'
+  last=performance.now()
+  cancelAnimationFrame(raf)
+  raf=requestAnimationFrame(tick)
+}
+function gallery(){
+  const room=new T.Scene()
+  room.environment=env
+  room.environmentIntensity=.38
+  room.background=new T.Color(0x45372e)
+  const span=Math.max(2.15,1.22*camera.aspect)
+  const cam=new T.OrthographicCamera(-span,span,span/camera.aspect,-span/camera.aspect,.05,25)
+  cam.position.set(0,1.55,7)
+  cam.lookAt(0,1.11,0)
+  const key=new T.DirectionalLight(0xffebcd,2.45)
+  key.position.set(-4,6,3)
+  const rim=new T.DirectionalLight(0xffe2bf,2.8)
+  rim.position.set(2,3,-4)
+  room.add(key,rim,new T.HemisphereLight(0xfff8ec,0xffdaaa,.64))
+  for(const [i,name] of ['S1_Bouquet','S2_Garland','S3_Urn','S4_Basket'].entries()){
+    const copy=hotel.scene.getObjectByName(name).clone()
+    copy.position.set((i-1.5)*1.04+.05,0,0)
+    room.add(copy)
+  }
+  renderer.render(room,cam)
+}
+if(location.search==='?statues'){
+  document.querySelector('nav').hidden=true
+  controls.enabled=false
+  window.onresize=()=>{resize();gallery()}
+  gallery()
+}
+window.inspectHotel=(key,t=0)=>{
+  document.querySelector("nav").hidden=true
+  if(key==='statues'){gallery();return renderer.info.render.triangles}
+  action.paused=false
+  mixer.setTime(t)
+  pose(...views[key])
+  return [renderer.info.render.triangles,renderer.info.render.calls,...['Door_Left','Door_Right'].map(n=>hotel.scene.getObjectByName(n).rotation.y)]
+}
+document.title='Ready'
+</script>

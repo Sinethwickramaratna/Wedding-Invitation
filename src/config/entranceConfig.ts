@@ -21,7 +21,7 @@ export const entranceConfig = {
   ambient: { petals: 55, dust: 110 },
   effects: { petals: true, dust: true },
   audio: { volume: 0.32 },
-  mobile: { maxDpr: 2, petals: 34, dust: 42 },
+  mobile: { maxDpr: 1.5, petals: 34, dust: 42 },
 }
 export type EntranceState = 'loading' | 'idle' | 'unlocking' | 'opening' | 'entering' | 'inside'
 export interface EntranceSceneProps {

@@ -1,12 +1,24 @@
-﻿.portrait {
+﻿.portrait-stage { visibility: hidden; }
+.portrait {
   position: absolute;
   inset: 0;
   overflow: hidden;
-  visibility: hidden;
   container-type: size;
-  background: radial-gradient(ellipse at 50% 40%, #fffdf4 15%, #fff3df 58%, #ecc6a5);
+  /* Fade the artwork into the fixed paper beneath the scroll hint. */
+  mask-image: linear-gradient(to bottom, black 90%, transparent 100%);
 }
-.portrait::before {
+.portrait-paper {
+  position: fixed;
+  pointer-events: none;
+  inset: 0;
+  overflow: hidden;
+  container-type: size;
+  background:
+    url('../../assets/portrait/paper.svg') repeat 0 0 / 320px 320px,
+    radial-gradient(ellipse at 50% 40%, #fffdf4 15%, #fff3df 58%, #ecc6a5);
+  background-blend-mode: multiply;
+}
+.portrait-paper::before {
   content: "";
   position: absolute;
   inset: 3cqmin;
@@ -26,6 +38,8 @@
 .portrait-floral.sw { bottom: -3%; left: -2%; transform: scaleY(-1); }
 .portrait-floral.se { bottom: -3%; right: -2%; transform: rotate(180deg); }
 .portrait canvas {
+  will-change: transform;
+  z-index: 2;
   --height: min(142cqh, 86cqw);
   --spread: calc(32cqw - var(--close) * (32cqw - var(--height) * .145));
   position: absolute;
@@ -49,7 +63,7 @@
   color: #794021;
   opacity: var(--title);
 }
-.portrait-names span {
+:is(.portrait-names, .invitation-names) span {
   display: flex;
   justify-content: center;
   align-items: center;
@@ -58,23 +72,34 @@
   line-height: 1.4;
   color: #aa742c;
 }
-.portrait-names span::before, .portrait-names span::after {
+:is(.portrait-names, .invitation-names) span::before, :is(.portrait-names, .invitation-names) span::after {
   content: "";
   width: 2.3em;
   height: 1px;
   background: linear-gradient(90deg, transparent, currentColor);
 }
-.portrait-names span::after { transform: scaleX(-1); }
+:is(.portrait-names, .invitation-names) span::after { transform: scaleX(-1); }
 .portrait-heart {
   position: absolute;
+  z-index: 1;
   left: 50%;
+  transform: translateX(-50%);
   top: 1%;
-  width: min(90%, 125cqh);
-  color: #c28b40;
+  width: min(98%, 125cqh);
+  aspect-ratio: 600 / 520;
+  pointer-events: none;
   opacity: var(--heart);
-  transform: translateX(-50%) scale(calc(.91 + .09 * var(--heart)));
+  filter: drop-shadow(0 1px 2px #d891302e);
+}
+.heart-stroke {
+  stroke-dasharray: 1;
+  stroke-dashoffset: calc(1 - var(--heart));
+}
+.heart-crown {
+  opacity: clamp(0, var(--heart) * 3 - 2, 1);
 }
 .portrait-dust {
+  z-index: 5;
   position: absolute;
   inset: 0;
   transform: translateY(var(--drift));
@@ -94,6 +119,8 @@
   clip-path: none;
 }
 @container (aspect-ratio < 1.18) {
+  .portrait-heart { filter: none; }
+  .portrait-dust { will-change: transform; }
   .portrait canvas {
     --height: min(92cqh, 148cqw);
     --spread: calc(25cqw - var(--close) * (25cqw - var(--height) * .14));
@@ -103,13 +130,45 @@
     top: 20%;
     font-size: min(17cqw, 8cqh);
   }
-  .portrait-heart { top: 7%; width: min(101%, 94cqh); }
+  .portrait-heart { top: 7%; width: min(100%, 94cqh); }
 }
 @container (aspect-ratio < .62) {
   .portrait-floral { width: 42cqw; }
   .portrait-floral.nw, .portrait-floral.ne { top: -1cqw; }
   .portrait canvas { --height: min(75cqh, 152cqw); }
   .portrait-names { top: max(20%, (100cqh - 152cqw) / 2 + 3cqh); }
-  .portrait-heart { top: max(14%, 100cqh - 185cqw); }
+  .portrait-heart { top: max(12%, 100cqh - 185cqw); width: 106%; }
 }
 
+.wedding-invitation {
+  position: relative;
+  padding: 12svh 9vw 0;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: clamp(18px, 4dvh, 48px);
+  text-align: center;
+  font-family: Georgia, 'Times New Roman', serif;
+  color: #663d1e;
+}
+.invitation-family {
+  font-size: clamp(11px, 2.8vmin, 18px);
+  text-transform: uppercase;
+  letter-spacing: .18em;
+  color: #895423;
+  text-wrap: balance;
+}
+.invitation-names {
+  font: 400 min(18vw, 12dvh, 132px)/1.08 'Great Vibes', cursive;
+  color: #794021;
+}
+.invitation-request {
+  max-width: 32em;
+  font-size: clamp(18px, 3.2vmin, 28px);
+  line-height: 1.55;
+  font-style: italic;
+  text-wrap: balance;
+}
+@media (max-aspect-ratio: 1/1) {
+  .invitation-request { max-width: 17em; }
+}

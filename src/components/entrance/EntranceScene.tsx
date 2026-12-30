@@ -4,6 +4,7 @@
   Suspense,
   useCallback,
   useEffect,
+  useLayoutEffect,
   useRef,
   useState,
   type ReactNode,
@@ -16,7 +17,12 @@ import {
 } from '../../config/entranceConfig'
 import { gardenLight } from './gardenTime'
 import { VenueAudio } from './audio'
-import { Portrait, portraitScreens, type PortraitHandle } from '../portrait/Portrait'
+import { Portrait, WeddingInvitation, portraitEntrance, portraitScreens, type PortraitHandle } from '../portrait/Portrait'
+import { warmPortrait } from '../portrait/frames'
+import { Palace } from './Palace'
+import { PhotoGallery } from './PhotoGallery'
+import { WeddingDate } from './WeddingDate'
+import { Rsvp } from './Rsvp'
 import './entrance.css'
 
 const load = async () => {
@@ -55,32 +61,79 @@ export function EntranceScene({ onReady, onEnterComplete, active = true }: Entra
     quiet: matchMedia('(prefers-reduced-motion: reduce)').matches,
     hover: false,
     idle: true,
+    covered: false,
   }).current
   const aisle = useRef<HTMLDivElement>(null)
+  const storyTrack = useRef<HTMLDivElement>(null)
   const portrait = useRef<PortraitHandle>(null)
-  useEffect(() => {
+  const wake = useRef<() => void>(() => {})
+  useLayoutEffect(() => {
     const element = aisle.current
-    if (!element || state !== 'inside') return
+    const track = storyTrack.current
+    if (!element || !track || state !== 'inside') return
     element.focus({ preventScroll: true })
-    let screens = 0
+    const compact = matchMedia('(max-width: 850px), (pointer: coarse) and (max-width: 1100px)')
+    const portraitStretch = 1.12
+    const mobileLength = 1.9
+    const mobileRevealEnd = .34 / mobileLength
+    const desktopLength = c.terrace.scrollScreens + portraitEntrance + (portraitScreens - portraitEntrance) * portraitStretch
+    let distance = 0
+    let lastPortrait = -1, lastQuiet = motion.quiet
     function onScroll() {
       if (!element) return
-      screens = element.scrollTop / Math.max(1, element.clientHeight)
-      motion.scroll = gsap.utils.clamp(0, 1, screens / c.terrace.scrollScreens)
-      element.style.setProperty('--progress', String(motion.scroll))
-      const remaining = element.scrollHeight - element.clientHeight - element.scrollTop
-      element.style.setProperty('--hint-opacity', String(gsap.utils.clamp(0, 1, (remaining - 1) / 64)))
-      portrait.current?.seek(screens - c.terrace.scrollScreens, motion.quiet)
+      const t = gsap.utils.clamp(0, 1, element.scrollTop / distance)
+      // On phones the text leaves as the portrait arrives. Keep the original
+      // portrait frames and their order, with less travel before the first pose.
+      const progress = Math.min(1, compact.matches ? t / mobileRevealEnd : t * desktopLength / c.terrace.scrollScreens)
+      if (progress !== motion.scroll) {
+        motion.scroll = progress
+        element.style.setProperty('--progress', String(progress))
+      }
+      let frame = Math.max(0, t * desktopLength - c.terrace.scrollScreens)
+      if (frame > portraitEntrance) frame = portraitEntrance + (frame - portraitEntrance) / portraitStretch
+      if (compact.matches) {
+        // Skip the still lead-in and trailing hold on phones. Give most of
+        // the swipe to the outfit change, turn and heart drawing.
+        const reveal = gsap.utils.clamp(0, 1, (progress - .225) / .775)
+        const pose = .15 + .81 * (t - mobileRevealEnd) / (1 - mobileRevealEnd)
+        frame = t < mobileRevealEnd ? reveal * portraitEntrance
+          : portraitEntrance + pose * (portraitScreens - portraitEntrance)
+      }
+      if (frame !== lastPortrait || lastQuiet !== motion.quiet) portrait.current?.seek(frame, motion.quiet)
+      lastPortrait = frame
+      lastQuiet = motion.quiet
+      const covered = frame >= portraitEntrance
+      if (covered !== motion.covered) {
+        motion.covered = covered
+        if (!covered) wake.current()
+      }
     }
-    onScroll()
-    const observer = new ResizeObserver(() => {
-      element.scrollTop = screens * element.clientHeight
+    function measure() {
+      if (!element || !track) return
+      const next = Math.max(1, track.offsetHeight - element.clientHeight)
+      // Preserve the same pose on orientation changes, without writing
+      // scrollTop when the mobile address bar expands or collapses.
+      if (distance && Math.abs(next - distance) > 1) {
+        const y = element.scrollTop
+        element.scrollTop = y <= distance ? y * next / distance : next + y - distance
+      }
+      distance = next
       onScroll()
-    })
+    }
+    function layout() {
+      if (!track) return
+      track.style.height = compact.matches ? `calc(100% + ${mobileLength * 100}svh)` : (1 + desktopLength) * 100 + '%'
+      measure()
+    }
+    layout()
+    compact.addEventListener('change', layout)
+    const observer = new ResizeObserver(measure)
     observer.observe(element)
+    observer.observe(track)
     element.addEventListener('scroll', onScroll, { passive: true })
     return () => {
       observer.disconnect()
+      compact.removeEventListener('change', layout)
       element.removeEventListener('scroll', onScroll)
     }
   }, [state, motion])
@@ -125,6 +178,7 @@ export function EntranceScene({ onReady, onEnterComplete, active = true }: Entra
     motion.idle = false
     motion.hover = false
     setState('unlocking')
+    warmPortrait()
     audio.start()
     const finish = () => {
       if (done.current) return
@@ -178,7 +232,7 @@ export function EntranceScene({ onReady, onEnterComplete, active = true }: Entra
       {!fallback && (
         <Boundary fail={fail}>
           <Suspense fallback={null}>
-            <Venue active={active} motion={motion} buttons={buttons.current} ready={ready} fail={fail} />
+            <Venue active={active} motion={motion} wake={wake} buttons={buttons.current} ready={ready} fail={fail} />
           </Suspense>
         </Boundary>
       )}
@@ -203,17 +257,36 @@ export function EntranceScene({ onReady, onEnterComplete, active = true }: Entra
           className="aisle"
           ref={aisle}
           role="region"
-          aria-label="Scroll through the lakeside garden and wedding portrait"
+          aria-label="Scroll through the lakeside garden, couple portrait, wedding invitation, photos, wedding date, Grand Palace Hotel and RSVP"
           tabIndex={0}
         >
           <h1 className="sr-only">Wedding Invitation</h1>
-          <div className="aisle-view" aria-hidden="true">
-            <Portrait ref={portrait} />
-            <span className="scroll-hint">
-              <span>Scroll down</span>
-            </span>
+          <div ref={storyTrack}>
+            <div className="aisle-view">
+              <Portrait ref={portrait} />
+              <span className="scroll-hint" aria-hidden="true">
+                <span>Scroll down</span>
+              </span>
+            </div>
           </div>
-          <div style={{ height: (c.terrace.scrollScreens + portraitScreens) * 100 + '%' }} />
+          <WeddingInvitation />
+          <PhotoGallery />
+          <WeddingDate />
+          <Palace />
+          <div className="invitation-closing">
+            <p className="invitation-request">Your Presence will make our special day even more memorable.</p>
+            <Rsvp />
+          </div>
+          <footer className="invitation-signature">
+            <p>With love</p>
+            <p className="closing-initials">
+              S
+              <svg viewBox="0 0 32 30" role="img" aria-label="heart">
+                <path fill="currentColor" d="M16 29C13 25 1 18 1 9C1 0 12 -2 16 7C20 -2 31 0 31 9C31 18 19 25 16 29Z" />
+              </svg>
+              N
+            </p>
+          </footer>
         </div>
       )}
       <p className="invitation-hint">Tap the golden handle to enter</p>

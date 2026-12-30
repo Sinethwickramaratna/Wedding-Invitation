@@ -4,6 +4,10 @@ Scene 01 opens with the couple in a white 1965 Ford Mustang convertible arriving
 
 ## Run locally
 
+Set `VITE_WEDDING_DATE` as `YYYY-MM-DD` and `VITE_WEDDING_START_TIME` and `VITE_WEDDING_END_TIME` as 24-hour `HH:mm` in Sri Lanka time in the local `.env` alongside `package.json`. Set all three variables in the deployment environment before building. Vite includes the schedule in the public site. Missing or invalid values hide the date and countdown section. The end time must follow the start time on the same day.
+
+Set `VITE_RSVP_BRIDE_1`, `VITE_RSVP_BRIDE_2`, `VITE_RSVP_GROOM_1` and `VITE_RSVP_GROOM_2` locally and in the build environment. Replace sample numbers before sharing. These numbers appear publicly on the invitation. Use international format with a leading plus sign. Empty contacts are omitted.
+
 Use Node.js 22.12 or newer with npm. Run these commands from the directory containing this README.
 
 ```sh
